@@ -5,7 +5,7 @@ schema_version: 1
 # https://gist.github.com/bollwyvl/d6041fcf86348ca719cf925b6d045aca
 
 context:
-  version: "2.47.0"
+  version: "2.48.0"
   python_check_max: "3.14"
   summary: Website load testing framework
 
@@ -15,10 +15,10 @@ recipe:
 
 source:
   - url: https://pypi.org/packages/source/l/locust/locust-${{ version }}.tar.gz
-    sha256: 70ffe28cdb7a3224a4efb60b31d585c26343d5679fec8d5b18017ffb6893b423
+    sha256: 04e97a9c691834c5203c12e9f3c6e91a1b64cd073809b7f238eace3bdd317ce2
     target_directory: dist
   - url: https://github.com/locustio/locust/archive/refs/tags/${{ version }}.tar.gz
-    sha256: 24cacfc367b3f48452604cd586a029d18d75965ad4b07e48b3d6fc4019edd1b7
+    sha256: 0f0c091b681e7e08c3f60605049d01e8d82e021cb6d0e1350d40eaf9e6866b15
     target_directory: src
 
 build:
@@ -41,11 +41,12 @@ outputs:
           - locust = locust.main:main
     requirements:
       host:
-        - hatch-vcs
+        - hatch-vcs >=0.5.0
         - hatchling
         - pip
         - python ${{ python_min }}.*
       run:
+        - certifi >=2026.10.19
         - configargparse >=1.7.1
         - flask >=2.0.0
         - flask-cors >=3.0.10
@@ -62,6 +63,7 @@ outputs:
         - pyzmq >=25.0.0
         - requests >=2.33.1
         - typing_extensions >=4.6.0
+        - urllib3 >=2.8.0
         - werkzeug >=2.0.0
     tests:
       - package_contents:
@@ -89,6 +91,7 @@ outputs:
         Locust is an easy-to-use, distributed, user load testing tool. It is
         intended for load-testing web sites (or other systems) and figuring out how
         many concurrent users a system can handle.
+
   - package:
       name: locust-with-milvus
     build:
@@ -108,6 +111,7 @@ outputs:
             - ${{ python_check_max }}.*
     about:
       summary: ${{ summary }} (with [milvus])
+
   - package:
       name: locust-with-mqtt
     build:
@@ -127,6 +131,7 @@ outputs:
             - ${{ python_check_max }}.*
     about:
       summary: ${{ summary }} (with [mqtt])
+
   - package:
       name: locust-with-dns
     build:
@@ -134,7 +139,7 @@ outputs:
     requirements:
       run:
         - ${{ pin_subpackage("locust", exact=True) }}
-        - dnspython >=2.8.0
+        - dnspython >=2.9.2
     tests:
       - python:
           imports:
@@ -146,6 +151,7 @@ outputs:
             - ${{ python_check_max }}.*
     about:
       summary: ${{ summary }} (with [dns])
+
   - package:
       name: locust-with-otel
     build:
@@ -153,11 +159,11 @@ outputs:
     requirements:
       run:
         - ${{ pin_subpackage("locust", exact=True) }}
-        - opentelemetry-exporter-otlp-proto-grpc >=1.38.0
-        - opentelemetry-exporter-otlp-proto-http >=1.38.0
-        - opentelemetry-instrumentation-requests >=0.59b0
-        - opentelemetry-instrumentation-urllib3 >=0.59b0
-        - opentelemetry-sdk >=1.38.0
+        - opentelemetry-exporter-otlp-proto-grpc >=1.45.2
+        - opentelemetry-exporter-otlp-proto-http >=1.45.2
+        - opentelemetry-instrumentation-requests >=0.66b0
+        - opentelemetry-instrumentation-urllib3 >=0.66b0
+        - opentelemetry-sdk >=1.45.2
     tests:
       - python:
           imports:
@@ -169,6 +175,7 @@ outputs:
             - ${{ python_check_max }}.*
     about:
       summary: ${{ summary }} (with [otel])
+
   - package:
       name: locust-with-qdrant
     build:
@@ -188,6 +195,7 @@ outputs:
             - ${{ python_check_max }}.*
     about:
       summary: ${{ summary }} (with [qdrant])
+
   - package:
       name: locust-with-all
     build:
@@ -215,6 +223,7 @@ outputs:
         requirements:
           run:
             - cryptography
+            - pymongo >=4.18.2
             - pyquery >=2.0.0,<3.0.0
             - pytest-cov
             - python ${{ python_min }}.*
@@ -223,6 +232,7 @@ outputs:
           file: run_test.py
     about:
       summary: ${{ summary }} (with [all])
+
 about:
   license: MIT
   license_file: dist/LICENSE
