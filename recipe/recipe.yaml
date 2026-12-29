@@ -1,24 +1,21 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 schema_version: 1
 
-# this recipe is kind of heavy: see this script for more automation
-# https://gist.github.com/bollwyvl/d6041fcf86348ca719cf925b6d045aca
-
 context:
-  version: "2.47.0"
-  python_check_max: "3.14"
+  version: "2.49.0"
+  python_check_max: "3.15"
   summary: Website load testing framework
 
 recipe:
-  name: locust-split
+  name: locust
   version: ${{ version }}
 
 source:
-  - url: https://pypi.org/packages/source/l/locust/locust-${{ version }}.tar.gz
-    sha256: 70ffe28cdb7a3224a4efb60b31d585c26343d5679fec8d5b18017ffb6893b423
+  - url: https://files.pythonhosted.org/packages/source/l/locust/locust-${{ version }}.tar.gz
+    sha256: 5dc0d86902126346663a917798c54534b732700cc1b075a3b17f03bfd2ee1f9a
     target_directory: dist
   - url: https://github.com/locustio/locust/archive/refs/tags/${{ version }}.tar.gz
-    sha256: 24cacfc367b3f48452604cd586a029d18d75965ad4b07e48b3d6fc4019edd1b7
+    sha256: b741c1523411a5a0d43770731b977a215db2a9e43f6b42b64f0e4684514f76ba
     target_directory: src
 
 build:
@@ -46,12 +43,13 @@ outputs:
         - pip
         - python ${{ python_min }}.*
       run:
-        - configargparse >=1.7.1
+        - certifi >=2026.10.19
+        - configargparse >=1.10.0
         - flask >=2.0.0
         - flask-cors >=3.0.10
         - flask-login >=0.6.3
         - gevent >=24.11.1
-        - geventhttpclient >=2.5.1
+        - geventhttpclient >=2.7.0
         - msgpack-python >=1.0.0
         - psutil >=5.9.1
         - pytest >=8.3.3,<10
@@ -62,6 +60,7 @@ outputs:
         - pyzmq >=25.0.0
         - requests >=2.33.1
         - typing_extensions >=4.6.0
+        - urllib3 >=2.8.0
         - werkzeug >=2.0.0
     tests:
       - package_contents:
@@ -134,7 +133,7 @@ outputs:
     requirements:
       run:
         - ${{ pin_subpackage("locust", exact=True) }}
-        - dnspython >=2.8.0
+        - dnspython >=2.9.2
     tests:
       - python:
           imports:
@@ -153,11 +152,12 @@ outputs:
     requirements:
       run:
         - ${{ pin_subpackage("locust", exact=True) }}
-        - opentelemetry-exporter-otlp-proto-grpc >=1.38.0
-        - opentelemetry-exporter-otlp-proto-http >=1.38.0
-        - opentelemetry-instrumentation-requests >=0.59b0
-        - opentelemetry-instrumentation-urllib3 >=0.59b0
-        - opentelemetry-sdk >=1.38.0
+        - opentelemetry-exporter-otlp-proto-grpc >=1.46.1
+        - opentelemetry-exporter-otlp-proto-http >=1.46.1
+        - opentelemetry-instrumentation-logging >=0.67b1
+        - opentelemetry-instrumentation-requests >=0.67b1
+        - opentelemetry-instrumentation-urllib3 >=0.67b1
+        - opentelemetry-sdk >=1.46.1
     tests:
       - python:
           imports:
@@ -230,7 +230,6 @@ about:
   homepage: https://pypi.org/project/locust
   repository: https://github.com/locustio/locust
   documentation: https://docs.locust.io
-
 
 extra:
   feedstock name: locust

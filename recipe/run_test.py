@@ -1,9 +1,8 @@
 import shutil
-from pathlib import Path
 import site
 import subprocess
-
 import sys
+from pathlib import Path
 
 SRC_DIR = Path.cwd()
 TEST_STEM = "locust/test"
