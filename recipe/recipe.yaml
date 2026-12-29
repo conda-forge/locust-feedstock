@@ -7,7 +7,7 @@ context:
   summary: Website load testing framework
 
 recipe:
-  name: locust-split
+  name: locust
   version: ${{ version }}
 
 source:
