@@ -1,16 +1,17 @@
 import os
-import tarfile
-import subprocess
 import re
-from io import StringIO
-from difflib import unified_diff
-from urllib.request import urlretrieve
-from pathlib import Path
-from ruamel.yaml import YAML as YAML_
-from typing import Any
-from tempfile import TemporaryDirectory
-
+import subprocess
 import sys
+import tarfile
+from difflib import unified_diff
+from io import StringIO
+from itertools import starmap
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+from urllib.request import urlretrieve
+
+from ruamel.yaml import YAML as YAML_
 
 try:
     import tomllib
@@ -62,7 +63,8 @@ def get_pyproject_data() -> dict[str, Any]:
         ppt_text = (Path(src_dir) / "pyproject.toml").read_text(**UTF8)
     else:
         url = RECIPE["source"][0]["url"].replace(
-            "${{ version }}", RECIPE["context"]["version"]
+            "${{ version }}",
+            RECIPE["context"]["version"],
         )
         with TemporaryDirectory() as td:
             tdp = Path(td)
@@ -94,7 +96,7 @@ def pip_check() -> dict[str, Any]:
             "imports": sorted([PYTEST_MOD, PKG_MOD]),
             "pip_check": True,
             "python_version": ["${{ python_min }}.*", "${{ python_check_max }}.*"],
-        }
+        },
     }
 
 
@@ -104,6 +106,7 @@ def cli_check() -> dict[str, Any]:
         "script": ["locust --version", "locust --help"],
     }
 
+
 def package_contents() -> dict[str, Any]:
     return {
         "package_contents": {
@@ -112,19 +115,17 @@ def package_contents() -> dict[str, Any]:
                 "locust/**",
                 "locust-${{ version }}.dist-info/**",
                 "pytest_locust/**",
-            ]
-        }
+            ],
+        },
     }
+
 
 def pin_subpackage(other: str) -> str:
     return """${{ pin_subpackage("%s", exact=True) }}""" % other
 
 
 def build_core(build_deps: list[str], run_deps: list[str]) -> dict[str, Any]:
-    run = [
-        r
-        for r in to_conda(run_deps, [PYTHON_MIN_GTE])
-    ]
+    run = [r for r in to_conda(run_deps, [PYTHON_MIN_GTE])]
 
     return {
         "package": {"name": PKG_NAME},
@@ -145,14 +146,8 @@ def build_core(build_deps: list[str], run_deps: list[str]) -> dict[str, Any]:
             "host": to_conda(build_deps, [PYTHON_MIN_EXACT, "pip"]),
             "run": run,
         },
-        "tests": [
-            package_contents(),
-            pip_check(),
-            cli_check()
-        ],
-        "about": {
-            "description": RECIPE["outputs"][0]["about"]["description"]
-        }
+        "tests": [package_contents(), pip_check(), cli_check()],
+        "about": {"description": RECIPE["outputs"][0]["about"]["description"]},
     }
 
 
@@ -188,7 +183,7 @@ def build_all(
             {
                 "files": {"source": ["src/locust/test/"]},
                 "requirements": {
-                    "run": to_conda(test_deps, [PYTHON_MIN_EXACT, "pytest-cov"])
+                    "run": to_conda(test_deps, [PYTHON_MIN_EXACT, "pytest-cov"]),
                 },
                 "script": {"file": "run_test.py"},
             },
@@ -201,10 +196,10 @@ def build_all(
 
 def diff_no_whitespace(old: str, new: str) -> str:
     old_lines, new_lines = [
-        [line for line in text.splitlines() if line]
-        for text in [old, new]
+        [line for line in text.splitlines() if line] for text in [old, new]
     ]
     return "\n".join(unified_diff(old_lines, new_lines))
+
 
 def main(*, write: bool = False, lint: bool = False, build: bool = False) -> int:
     ppt = get_pyproject_data()
@@ -216,7 +211,7 @@ def main(*, write: bool = False, lint: bool = False, build: bool = False) -> int
 
     outputs = [
         build_core(ppt["build-system"]["requires"], proj["dependencies"]),
-        *[build_extra(extra, deps) for extra, deps in extras.items()],
+        *list(starmap(build_extra, extras.items())),
     ]
 
     RECIPE["outputs"] = [
@@ -259,5 +254,5 @@ if __name__ == "__main__":
             write="--write" in sys.argv,
             lint="--lint" in sys.argv,
             build="--build" in sys.argv,
-        )
+        ),
     )
